@@ -8,7 +8,6 @@ databricks-langchain>=0.1.0
 
 # Core data science packages
 pandas>=2.0.0
-numpy>=1.24.0
 
 # Jupyter support
 jupyter>=1.0.0
