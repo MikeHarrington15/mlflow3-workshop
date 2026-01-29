@@ -1,0 +1,22 @@
+# MLflow 3.x with full GenAI support (requires Python 3.12+)
+mlflow>=3.8.0
+
+# Databricks connectivity
+databricks-connect>=15.1
+databricks-agents
+
+# LangGraph and LangChain
+langgraph>=0.2.0
+langchain-core>=0.3.0
+databricks-langchain>=0.1.0
+
+# Core data science packages
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Jupyter support
+jupyter>=1.0.0
+ipykernel>=6.25.0
+
+# Environment variable management
+python-dotenv>=1.0.0
