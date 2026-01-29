@@ -1,4 +1,4 @@
-# MLflow 3 Investment Analysis Demo
+source# MLflow 3 Investment Analysis Demo
 
 A comprehensive walkthrough demonstrating MLflow 3+ capabilities for GenAI/LLM application development, from tracing and prompt versioning to evaluation and production monitoring. Uses a realistic investment analysis pipeline built with LangGraph.
 
@@ -54,10 +54,17 @@ MLFlow3/
 
 ### 1. Environment Setup
 
+**Requires Python 3.12** (3.13+ not yet supported by ML packages)
+
 ```bash
+# Install Python 3.12 if needed
+brew install python@3.12        # macOS
+# Windows: download from python.org/downloads
+
 # Create and activate virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+python3.12 -m venv venv
+source venv/bin/activate        # macOS/Linux
+venv\Scripts\activate           # Windows
 
 # Install dependencies
 pip install -r requirements.txt
@@ -65,16 +72,17 @@ pip install -r requirements.txt
 
 ### 2. Configure Credentials
 
-Create a `.env` file in the project root (This can be found by going to the experimnets tab, creating a new one and clicking "develop locally"):
+Copy the example environment file and fill in your values:
 
-```env
-DATABRICKS_HOST=https://your-workspace.cloud.databricks.com
-DATABRICKS_TOKEN=dapi...your-token...
-MLFLOW_TRACKING_URI=databricks
-MLFLOW_REGISTRY_URI=databricks-uc
-MLFLOW_EXPERIMENT_ID=your-experiment-id
-PROMPT_REGISTRY_LOCATION=catalog.schema
+```bash
+cp .env.example .env   # macOS/Linux
+copy .env.example .env # Windows
 ```
+
+Edit `.env` with your Databricks credentials. To find these values:
+1. Go to the **Experiments** tab in Databricks
+2. Create a new experiment (or open an existing one)
+3. Click **"Develop Locally"** to see your credentials
 
 ### 3. Run Notebooks
 
@@ -359,7 +367,7 @@ After completing this walkthrough:
 
 ## Requirements
 
-- Python 3.12+
+- **Python 3.12** (3.13+ not yet supported - ML packages lack pre-built wheels)
 - MLflow 3.8.0+
 - Databricks workspace with Unity Catalog
 - Access to a Databricks model serving endpoint (e.g., `databricks-claude-3-7-sonnet`)
