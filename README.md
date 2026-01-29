@@ -65,7 +65,7 @@ pip install -r requirements.txt
 
 ### 2. Configure Credentials
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root (This can be found by going to the experimnets tab, creating a new one and clicking "develop locally"):
 
 ```env
 DATABRICKS_HOST=https://your-workspace.cloud.databricks.com
