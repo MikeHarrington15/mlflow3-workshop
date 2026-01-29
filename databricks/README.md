@@ -26,6 +26,21 @@ Demonstrates registered scorers for production monitoring:
 
 These scorers become **permanent** on the Databricks server and automatically evaluate new traces.
 
+### `02_auto_scorers.ipynb`
+
+**Production-ready notebook** for populating the MLflow Scorers tab with auto-running evaluations:
+
+- Includes pip install command (uncommented) for MLflow upgrade
+- Each scorer in its own cell with detailed documentation
+- Scorers start automatically with 100% sampling rate
+- Results appear in the MLflow UI → Traces → Scorers tab
+
+**Key Features:**
+- Step-by-step setup with version check and Python restart
+- Individual cells for each scorer (easy debugging)
+- Comprehensive management commands (list, stop, restart, delete)
+- Clear confirmation output with scorer summary table
+
 ## Local Alternatives
 
 For local development, use the ephemeral scorers in `notebooks/03_evaluation_framework.ipynb`:

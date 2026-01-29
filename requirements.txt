@@ -2,7 +2,6 @@
 mlflow>=3.8.0
 
 # Databricks connectivity
-databricks-connect>=15.1
 databricks-agents
 
 # LangGraph and LangChain
