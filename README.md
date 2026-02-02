@@ -34,8 +34,7 @@ MLFlow3/
 │   ├── 02b_model_versioning.ipynb     # Log models using "Models from Code"
 │   ├── 03_evaluation_framework.ipynb  # LLM evaluation with custom scorers
 │   ├── 04_labeling_and_feedback.ipynb # Human labeling & programmatic feedback
-│   ├── investment_analyst.py          # Standalone model file for logging
-│   └── model_code.py                  # Alternative model definition
+│   └── investment_analyst.py          # Standalone model file for logging
 │
 ├── src/                               # Shared Python modules
 │   ├── __init__.py
