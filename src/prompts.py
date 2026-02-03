@@ -79,14 +79,16 @@ PROMPT_REGISTRY = {
 
 def get_prompt_registry_location() -> str:
     """Get the Unity Catalog location for prompt registry."""
-    return os.getenv("PROMPT_REGISTRY_LOCATION", "main.default")
+    from .config import get_uc_location
+    return get_uc_location()
 
 
 def register_prompt(
     prompt_name: str,
     prompt_text: str = None,
     commit_message: str = None,
-    tags: dict = None
+    tags: dict = None,
+    set_latest_alias: bool = True
 ):
     """
     Register a prompt to MLflow Prompt Registry (appears in Prompts UI).
@@ -96,6 +98,7 @@ def register_prompt(
         prompt_text: The prompt template (uses local registry if not provided)
         commit_message: Description of this version
         tags: Optional tags dict
+        set_latest_alias: If True, sets the "latest" alias to this version
         
     Returns:
         The registered Prompt object
@@ -116,6 +119,13 @@ def register_prompt(
         commit_message=commit_message or f"Register {prompt_name}",
         tags=tags or {"source": "local_registry"}
     )
+    
+    # Set the "latest" alias so the prompt can be loaded without specifying version
+    if set_latest_alias:
+        try:
+            mlflow.genai.set_prompt_alias(full_name, "latest", prompt.version)
+        except Exception as e:
+            print(f"⚠ Could not set 'latest' alias: {e}")
     
     print(f"✓ Registered prompt '{full_name}' (version {prompt.version})")
     return prompt

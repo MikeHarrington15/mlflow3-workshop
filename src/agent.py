@@ -11,7 +11,7 @@ from typing import TypedDict
 from langchain_core.messages import SystemMessage, HumanMessage
 from langgraph.graph import StateGraph, START, END
 
-from .config import get_llm
+from .config import get_llm, get_uc_location
 from .prompts import get_prompt
 
 # Set up logging
@@ -27,12 +27,15 @@ class InvestmentState(TypedDict):
     reasoning: str
 
 
-def create_pipeline():
-    """Create the investment analysis LangGraph pipeline."""
+def create_pipeline(research_prompt: str, decision_prompt: str):
+    """Create the investment analysis LangGraph pipeline.
+    
+    Args:
+        research_prompt: The research analyst prompt text
+        decision_prompt: The decision maker prompt text
+    """
     logger.info("Creating pipeline...")
     llm = get_llm()
-    research_prompt = get_prompt("research_analyst")
-    decision_prompt = get_prompt("decision_maker")
     logger.info("Pipeline components loaded")
     
     def research_analyst(state: InvestmentState) -> InvestmentState:
@@ -73,15 +76,38 @@ def create_pipeline():
     return graph.compile()
 
 
-# Create pipeline instance
-_pipeline = None
-
-def get_pipeline():
-    """Get or create the pipeline (singleton)."""
-    global _pipeline
-    if _pipeline is None:
-        _pipeline = create_pipeline()
-    return _pipeline
+def _load_prompt_from_registry(prompt_name: str) -> str:
+    """Load prompt from MLflow registry inside traced context.
+    
+    This links the prompt to the current trace for observability.
+    Tries multiple approaches to load the prompt:
+    1. First tries to load with @latest alias
+    2. Falls back to local registry if not found
+    """
+    uc_location = get_uc_location()
+    full_name = f"{uc_location}.{prompt_name}"
+    
+    try:
+        # Try to load prompt using @latest alias
+        prompt = mlflow.genai.load_prompt(f"{full_name}@latest")
+        logger.info(f"[PROMPT] Loaded '{prompt_name}' v{prompt.version} from registry")
+        return prompt.template
+    except Exception as e:
+        # If @latest alias doesn't exist, try to get the prompt versions and use the latest
+        try:
+            client = mlflow.MlflowClient()
+            # Search for prompt versions and use the most recent
+            versions = client.search_prompt_versions(full_name, max_results=1, order_by=["version DESC"])
+            if versions:
+                latest_version = versions[0].version
+                prompt = mlflow.genai.load_prompt(full_name, version=latest_version)
+                logger.info(f"[PROMPT] Loaded '{prompt_name}' v{prompt.version} from registry (no alias)")
+                return prompt.template
+        except Exception as e2:
+            logger.debug(f"[PROMPT] Could not search versions: {e2}")
+        
+        logger.warning(f"[PROMPT] Could not load from registry: {e}, using local")
+        return get_prompt(prompt_name)
 
 
 @mlflow.trace
@@ -98,7 +124,13 @@ def investment_agent(topic: str) -> dict:
     logger.info(f">>> AGENT START: {topic}")
     start = time.time()
     
-    pipeline = get_pipeline()
+    # Load prompts from MLflow registry INSIDE the traced function
+    # This links prompt versions to the trace for observability
+    research_prompt = _load_prompt_from_registry("research_analyst")
+    decision_prompt = _load_prompt_from_registry("decision_maker")
+    
+    # Create pipeline with loaded prompts
+    pipeline = create_pipeline(research_prompt, decision_prompt)
     logger.info("Pipeline ready, invoking...")
     
     result = pipeline.invoke({

@@ -18,12 +18,46 @@ DATABRICKS_HOST = os.getenv("DATABRICKS_HOST")
 DATABRICKS_TOKEN = os.getenv("DATABRICKS_TOKEN")
 MLFLOW_EXPERIMENT_ID = os.getenv("MLFLOW_EXPERIMENT_ID")
 
+# Unity Catalog location (format: catalog.schema)
+UC_LOCATION = os.getenv("PROMPT_REGISTRY_LOCATION", "main.default")
+
 # LLM Configuration
 DEFAULT_LLM_ENDPOINT = "databricks-claude-3-7-sonnet"
 DEFAULT_TEMPERATURE = 0.7
 
 
-def setup_mlflow(enable_autolog: bool = True) -> str:
+def get_uc_location() -> str:
+    """Get the Unity Catalog location (catalog.schema) from environment."""
+    return UC_LOCATION
+
+
+def get_dataset_name(name: str) -> str:
+    """
+    Build a fully qualified dataset name using the UC location.
+    
+    Args:
+        name: Short dataset name (e.g., "market_evaluations")
+        
+    Returns:
+        Full UC path (e.g., "catalog.schema.market_evaluations")
+    """
+    return f"{UC_LOCATION}.{name}"
+
+
+def get_model_name(name: str) -> str:
+    """
+    Build a fully qualified model name using the UC location.
+    
+    Args:
+        name: Short model name (e.g., "investment_analyst_v1")
+        
+    Returns:
+        Full UC path (e.g., "catalog.schema.investment_analyst_v1")
+    """
+    return f"{UC_LOCATION}.{name}"
+
+
+def setup_mlflow(enable_autolog: bool = True):
     """
     Initialize MLflow with Databricks tracking.
     
@@ -31,7 +65,7 @@ def setup_mlflow(enable_autolog: bool = True) -> str:
         enable_autolog: Whether to enable LangChain autologging
         
     Returns:
-        The experiment ID
+        The experiment object
     """
     mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "databricks"))
     mlflow.set_registry_uri(os.getenv("MLFLOW_REGISTRY_URI", "databricks-uc"))
@@ -39,7 +73,8 @@ def setup_mlflow(enable_autolog: bool = True) -> str:
     if enable_autolog:
         mlflow.langchain.autolog()
     
-    experiment = mlflow.set_experiment(experiment_id=MLFLOW_EXPERIMENT_ID)
+    experiment = mlflow.get_experiment(MLFLOW_EXPERIMENT_ID)
+    mlflow.set_experiment(experiment_id=MLFLOW_EXPERIMENT_ID)
     
     # Set prompt registry location tag for Unity Catalog
     prompt_location = os.getenv("PROMPT_REGISTRY_LOCATION")
@@ -54,7 +89,7 @@ def setup_mlflow(enable_autolog: bool = True) -> str:
     if prompt_location:
         print(f"✓ Prompt Registry: {prompt_location}")
     
-    return MLFLOW_EXPERIMENT_ID
+    return experiment
 
 
 def get_llm(endpoint: str = None, temperature: float = None):
