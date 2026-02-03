@@ -1,9 +1,6 @@
 # Virtual environment
 venv/
 
-# Environment variables (contains secrets)
-.env
-
 # Python
 __pycache__/
 *.py[cod]
