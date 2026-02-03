@@ -39,7 +39,7 @@ Analyze the given investment topic and provide a structured analysis:
 Be quantitative where possible. Cite relevant metrics, percentages, and timeframes. Keep analysis to 3-4 paragraphs."""
 
 
-DECISION_MAKER = """You are a portfolio manager at an institutional asset manager making investment allocation decisions.
+investment_analyst = """You are a portfolio manager at an institutional asset manager making investment allocation decisions.
 
 Based on the research analysis provided, evaluate the risk/reward profile and make ONE decision:
 
@@ -68,7 +68,7 @@ INVESTMENT_ANALYST_SIMPLE = """You are an investment research analyst. Analyze t
 # Local prompt registry - maps prompt names to their content
 PROMPT_REGISTRY = {
     "research_analyst": RESEARCH_ANALYST,
-    "decision_maker": DECISION_MAKER,
+    "investment_analyst": investment_analyst,
     "investment_analyst_simple": INVESTMENT_ANALYST_SIMPLE,
 }
 
@@ -177,7 +177,8 @@ def load_prompt(
         if version:
             prompt = mlflow.genai.load_prompt(f"{full_name}/{version}")
         elif alias:
-            prompt = mlflow.genai.load_prompt(f"{full_name}@{alias}")
+            # Aliases require prompts:/ URI format
+            prompt = mlflow.genai.load_prompt(f"prompts:/{full_name}@{alias}")
         else:
             # Load latest version
             prompt = mlflow.genai.load_prompt(full_name)
@@ -211,7 +212,7 @@ def get_prompt(name: str, from_mlflow: bool = False, version: int = None) -> str
     Get a prompt by name.
     
     Args:
-        name: Prompt name (e.g., "research_analyst", "decision_maker")
+        name: Prompt name (e.g., "research_analyst", "investment_analyst")
         from_mlflow: If True, load from MLflow Prompt Registry
         version: Specific version to load (only used if from_mlflow=True)
         

@@ -17,6 +17,7 @@ load_dotenv(env_path)
 DATABRICKS_HOST = os.getenv("DATABRICKS_HOST")
 DATABRICKS_TOKEN = os.getenv("DATABRICKS_TOKEN")
 MLFLOW_EXPERIMENT_ID = os.getenv("MLFLOW_EXPERIMENT_ID")
+EXPERIMENT_NAME = os.getenv("EXPERIMENT_NAME")  # Preferred over ID
 
 # Unity Catalog location (format: catalog.schema)
 UC_LOCATION = os.getenv("PROMPT_REGISTRY_LOCATION", "main.default")
@@ -61,6 +62,9 @@ def setup_mlflow(enable_autolog: bool = True):
     """
     Initialize MLflow with Databricks tracking.
     
+    Uses EXPERIMENT_NAME from .env (preferred) or falls back to MLFLOW_EXPERIMENT_ID.
+    Creates the experiment if it doesn't exist.
+    
     Args:
         enable_autolog: Whether to enable LangChain autologging
         
@@ -73,8 +77,15 @@ def setup_mlflow(enable_autolog: bool = True):
     if enable_autolog:
         mlflow.langchain.autolog()
     
-    experiment = mlflow.get_experiment(MLFLOW_EXPERIMENT_ID)
-    mlflow.set_experiment(experiment_id=MLFLOW_EXPERIMENT_ID)
+    # Prefer EXPERIMENT_NAME, fall back to EXPERIMENT_ID
+    if EXPERIMENT_NAME:
+        # set_experiment creates if it doesn't exist
+        experiment = mlflow.set_experiment(experiment_name=EXPERIMENT_NAME)
+    elif MLFLOW_EXPERIMENT_ID:
+        experiment = mlflow.get_experiment(MLFLOW_EXPERIMENT_ID)
+        mlflow.set_experiment(experiment_id=MLFLOW_EXPERIMENT_ID)
+    else:
+        raise ValueError("Either EXPERIMENT_NAME or MLFLOW_EXPERIMENT_ID must be set in .env")
     
     # Set prompt registry location tag for Unity Catalog
     prompt_location = os.getenv("PROMPT_REGISTRY_LOCATION")
@@ -85,6 +96,7 @@ def setup_mlflow(enable_autolog: bool = True):
     
     print(f"✓ MLflow {mlflow.__version__} configured")
     print(f"✓ Experiment: {experiment.name}")
+    print(f"✓ Experiment ID: {experiment.experiment_id}")
     print(f"✓ Host: {DATABRICKS_HOST}")
     if prompt_location:
         print(f"✓ Prompt Registry: {prompt_location}")

@@ -88,8 +88,8 @@ def _load_prompt_from_registry(prompt_name: str) -> str:
     full_name = f"{uc_location}.{prompt_name}"
     
     try:
-        # Try to load prompt using @latest alias
-        prompt = mlflow.genai.load_prompt(f"{full_name}@latest")
+        # Try to load prompt using @latest alias (requires prompts:/ URI format)
+        prompt = mlflow.genai.load_prompt(f"prompts:/{full_name}@latest")
         logger.info(f"[PROMPT] Loaded '{prompt_name}' v{prompt.version} from registry")
         return prompt.template
     except Exception as e:
@@ -127,7 +127,7 @@ def investment_agent(topic: str) -> dict:
     # Load prompts from MLflow registry INSIDE the traced function
     # This links prompt versions to the trace for observability
     research_prompt = _load_prompt_from_registry("research_analyst")
-    decision_prompt = _load_prompt_from_registry("decision_maker")
+    decision_prompt = _load_prompt_from_registry("investment_analyst")
     
     # Create pipeline with loaded prompts
     pipeline = create_pipeline(research_prompt, decision_prompt)

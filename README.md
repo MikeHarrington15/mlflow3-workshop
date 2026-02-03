@@ -80,7 +80,33 @@ cp .env.example .env   # macOS/Linux
 copy .env.example .env # Windows
 ```
 
-Edit `.env` with your Databricks credentials. To find these values:
+Edit `.env` with your Databricks credentials:
+
+```bash
+# Databricks Configuration
+# Find these values: Experiments tab → Create New → "Develop Locally"
+
+# Your Databricks workspace URL
+DATABRICKS_HOST=https://your-workspace.cloud.databricks.com
+
+# Personal Access Token (User Settings → Developer → Access Tokens)
+DATABRICKS_TOKEN=dapi...your-token...
+
+# MLflow tracking configuration
+MLFLOW_TRACKING_URI=databricks
+MLFLOW_REGISTRY_URI=databricks-uc
+
+# Experiment ID (from the Experiments tab URL or "Develop Locally" dialog)
+MLFLOW_EXPERIMENT_ID=123456789
+
+# Unity Catalog location for prompts and models (format: catalog.schema)
+PROMPT_REGISTRY_LOCATION=your_catalog.your_schema
+
+# Experiment name (optional - used if MLFLOW_EXPERIMENT_ID is not set)
+EXPERIMENT_NAME=/Users/your-email@example.com/your-experiment-name
+```
+
+**To find these values:**
 1. Go to the **Experiments** tab in Databricks
 2. Create a new experiment (or open an existing one)
 3. Click **"Develop Locally"** to see your credentials
@@ -253,8 +279,7 @@ set_model(pipeline)  # MLflow loads this
 | Name | Purpose |
 |------|---------|
 | `research_analyst` | Generate detailed investment research |
-| `decision_maker` | Make LOOK TO INVEST / READ DEEPER / IGNORE decisions |
-| `investment_analyst_simple` | Simple one-shot analysis |
+| `investment_analyst` | Make LOOK TO INVEST / READ DEEPER / IGNORE decisions |
 
 **Key takeaway:** Prompts are code. Version them like code. MLflow Prompt Registry provides Git-like versioning for prompts.
 
