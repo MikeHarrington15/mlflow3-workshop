@@ -11,6 +11,8 @@ __pycache__/
 dist/
 build/
 
+.env
+
 # Jupyter
 .ipynb_checkpoints/
 *.ipynb_checkpoints
