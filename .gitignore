@@ -13,6 +13,10 @@ build/
 
 .env
 
+investment_analyst.py
+live_search_investment_analyst.py
+simple_investment_analyst.py
+
 # Jupyter
 .ipynb_checkpoints/
 *.ipynb_checkpoints
