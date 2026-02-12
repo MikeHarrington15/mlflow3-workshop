@@ -34,9 +34,10 @@ MLFlow3/
 │   ├── 01_tracing_basics.ipynb        # Basic MLflow tracing with LangGraph
 │   ├── 02_langgraph_integration.ipynb # Multi-node pipeline with decisions
 │   ├── 02b_model_versioning.ipynb     # Log models using "Models from Code"
+│   ├── 02c_web_search_agent.ipynb     # Optional: live You.com search in the agent
 │   ├── 03_evaluation_framework.ipynb  # LLM evaluation with custom scorers
 │   ├── 04_labeling_and_feedback.ipynb # Human labeling & programmatic feedback
-│   └── investment_analyst.py          # Standalone model file for logging
+│   └── (model .py files created by 02b/02c)  # investment_analyst.py, live_search_*.py
 │
 ├── src/                               # Shared Python modules
 │   ├── __init__.py
@@ -80,7 +81,7 @@ cp .env.example .env   # macOS/Linux
 copy .env.example .env # Windows
 ```
 
-Edit `.env` with your Databricks credentials:
+Edit `.env` with your credentials. Required variables:
 
 ```bash
 # Databricks Configuration
@@ -106,6 +107,14 @@ PROMPT_REGISTRY_LOCATION=your_catalog.your_schema
 EXPERIMENT_NAME=/Users/your-email@example.com/your-experiment-name
 ```
 
+**Optional** (for notebook 02c – Web Search Agent):
+
+```bash
+# You.com API key – only needed to run live web search in 02c_web_search_agent.ipynb
+# Get a key at https://api.you.com/ ; if unset, 02c still runs but research has no live search results
+# YOU_API_KEY=your-api-key
+```
+
 **To find these values:**
 1. Go to the **Experiments** tab in Databricks
 2. Create a new experiment (or open an existing one)
@@ -113,7 +122,7 @@ EXPERIMENT_NAME=/Users/your-email@example.com/your-experiment-name
 
 ### 3. Run Notebooks
 
-Open notebooks in order (00 → 01 → 02 → ...) and select the "MLflow3 (venv)" kernel.
+Open notebooks in order: **00 → 01 → 02 → 02b → 02c (optional) → 03 → 04**. Use the "MLflow3 (venv)" kernel. Notebook **02c** is optional and requires `YOU_API_KEY` in `.env` for live web search.
 
 ---
 
@@ -206,6 +215,26 @@ set_model(pipeline)  # MLflow loads this
 ```
 
 **Key takeaway:** Use `lc_model="path/to/model.py"` to log LangGraph models. This creates reproducible, debuggable model artifacts.
+
+---
+
+### 02c - Web Search Agent (You.com API)
+**File:** `notebooks/02c_web_search_agent.ipynb`
+
+**Purpose:** Add live web search to the investment analyst using the You.com API. Optional; builds on 02 and 02b.
+
+**What it demonstrates:**
+- **Prompt versioning with aliases**: Register a second version of `research_analyst` optimized for search results, with alias **`youSearch`** (02/02b keep using `@latest`)
+- **Models from Code with retrieval**: Create **`live_search_investment_analyst`** — pipeline `START → search (You.com API) → research (LLM) → decision → END`
+- **Graceful fallback**: If `YOU_API_KEY` is not set in `.env`, the notebook and agent still run; research simply has no live search results
+- **Traced invocations**: Run the model to produce traces for observability
+
+**Architecture:**
+```
+[START] → [Search - You.com API] → [Research - LLM, youSearch prompt] → [Decision] → [END]
+```
+
+**Key takeaway:** Separate retrieval (search node) from synthesis (research node) for clear tracing. Use prompt aliases when one codebase needs different prompt versions (e.g. with vs without search).
 
 ---
 
@@ -330,9 +359,10 @@ set_model(pipeline)  # MLflow loads this
 
 | Feature | Notebook | MLflow API |
 |---------|----------|------------|
-| **Tracing** | 01, 02 | `mlflow.langchain.autolog()`, `@mlflow.trace` |
-| **Prompt Registry** | 02 | `mlflow.genai.register_prompt()`, `load_prompt()` |
-| **Models from Code** | 02b | `mlflow.langchain.log_model(lc_model="file.py")` |
+| **Tracing** | 01, 02, 02c | `mlflow.langchain.autolog()`, `@mlflow.trace` |
+| **Prompt Registry** | 02, 02c | `mlflow.genai.register_prompt()`, `load_prompt()`, `set_prompt_alias()` |
+| **Models from Code** | 02b, 02c | `mlflow.langchain.log_model(lc_model="file.py")` |
+| **Web search (You.com)** | 02c | Optional `YOU_API_KEY` in `.env` |
 | **Evaluation Datasets** | 03 | `create_dataset()`, `dataset.merge_records()` |
 | **Custom Scorers** | 03, databricks/01 | `@scorer` decorator |
 | **Batch Evaluation** | 03 | `mlflow.genai.evaluate()` |
