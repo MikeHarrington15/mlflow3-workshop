@@ -1,6 +1,6 @@
-source# MLflow 3 Investment Analysis Demo
+# MLflow 3 Investment Analysis Demo
 
-Author: Michael Harrington
+**Author:** Michael Harrington
 
 A comprehensive walkthrough demonstrating MLflow 3+ capabilities for GenAI/LLM application development, from tracing and prompt versioning to evaluation and production monitoring. Uses a realistic investment analysis pipeline built with LangGraph.
 
